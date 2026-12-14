@@ -1,3 +1,6 @@
+Ось виправлений повний `wcap_config.h` зі збільшеними межами та скоригованими ширинами підписів/елементів без зміни логіки та зовнішнього вигляду вікна:
+
+```c
 #pragma once
 
 #include "wcap.h"
@@ -137,10 +140,10 @@ static BOOL Config_ShowDialog(Config* C);
 #define CONTROL_COMBOBOX  0x0085
 
 // group box width/height
-#define COL00W 120
-#define COL01W 154
-#define COL10W 144
-#define COL11W 130
+#define COL00W 144
+#define COL01W 186
+#define COL10W 160
+#define COL11W 144
 #define ROW0H 98
 #define ROW1H 124
 #define ROW2H 56
@@ -1070,7 +1073,7 @@ BOOL Config_ShowDialog(Config* C)
 					{ "Показувати &рамку запису",       ID_SHOW_RECORDING_BORDER,     ITEM_CHECKBOX                     },
 					{ "Зберігати &округлені кути вікон", ID_ROUNDED_CORNERS,           ITEM_CHECKBOX                     },
 					{ "Включати &додаткові вікна",   ID_INCLUDE_SECONDARY_WINDOWS, ITEM_CHECKBOX                     },
-					{ "&GPU-кодувальник",                 ID_GPU_ENCODER,               ITEM_CHECKBOX | ITEM_COMBOBOX, 50 },
+					{ "&GPU-кодувальник",                 ID_GPU_ENCODER,               ITEM_CHECKBOX | ITEM_COMBOBOX, 78 },
 					{ NULL },
 				},
 			},
@@ -1079,11 +1082,11 @@ BOOL Config_ShowDialog(Config* C)
 				.Rect = { COL00W + PADDING, 0, COL01W, ROW0H },
 				.Items = (Config__DialogItem[])
 				{
-					{ "",                            ID_OUTPUT_FOLDER,  ITEM_FOLDER                     },
-					{ "Відкрити &після завершення",         ID_OPEN_FOLDER,    ITEM_CHECKBOX                   },
-					{ "Фрагментований MP&4 (лише H264)", ID_FRAGMENTED_MP4, ITEM_CHECKBOX                   },
-					{ "Обмежити &тривалість (секунди)",     ID_LIMIT_LENGTH,   ITEM_CHECKBOX | ITEM_NUMBER, 80 },
-					{ "Обмежити &розмір (МБ)",            ID_LIMIT_SIZE,     ITEM_CHECKBOX | ITEM_NUMBER, 80 },
+					{ "",                            ID_OUTPUT_FOLDER,  ITEM_FOLDER                      },
+					{ "Відкрити &після завершення",         ID_OPEN_FOLDER,    ITEM_CHECKBOX                    },
+					{ "Фрагментований MP&4 (лише H264)", ID_FRAGMENTED_MP4, ITEM_CHECKBOX                    },
+					{ "Обмежити &тривалість (секунди)",     ID_LIMIT_LENGTH,   ITEM_CHECKBOX | ITEM_NUMBER, 126 },
+					{ "Обмежити &розмір (МБ)",            ID_LIMIT_SIZE,     ITEM_CHECKBOX | ITEM_NUMBER, 126 },
 					{ NULL },
 				},
 			},
@@ -1094,12 +1097,12 @@ BOOL Config_ShowDialog(Config* C)
 				{
 					{ "&Гамма-коректне масштабування",      ID_VIDEO_GAMMA_RESIZE ,    ITEM_CHECKBOX     },
 					{ "Покращене &перетворення кольору", ID_VIDEO_IMPROVED_CONVERT, ITEM_CHECKBOX     },
-					{ "Кодек",                      ID_VIDEO_CODEC,            ITEM_COMBOBOX, 64 },
-					{ "Профіль",                    ID_VIDEO_PROFILE,          ITEM_COMBOBOX, 64 },
-					{ "Макс. &ширина",                 ID_VIDEO_MAX_WIDTH,        ITEM_NUMBER,   64 },
-					{ "Макс. в&исота",                ID_VIDEO_MAX_HEIGHT,       ITEM_NUMBER,   64 },
-					{ "Макс. &частота кадрів",             ID_VIDEO_MAX_FRAMERATE,    ITEM_NUMBER,   64 },
-					{ "Бітрейт (кбіт/с)",           ID_VIDEO_BITRATE,          ITEM_NUMBER,   64 },
+					{ "Кодек",                      ID_VIDEO_CODEC,            ITEM_COMBOBOX, 84 },
+					{ "Профіль",                    ID_VIDEO_PROFILE,          ITEM_COMBOBOX, 84 },
+					{ "Макс. &ширина",                 ID_VIDEO_MAX_WIDTH,        ITEM_NUMBER,   84 },
+					{ "Макс. в&исота",                ID_VIDEO_MAX_HEIGHT,       ITEM_NUMBER,   84 },
+					{ "Макс. &частота кадрів",             ID_VIDEO_MAX_FRAMERATE,    ITEM_NUMBER,   84 },
+					{ "Бітрейт (кбіт/с)",           ID_VIDEO_BITRATE,          ITEM_NUMBER,   84 },
 					{ NULL },
 				},
 			},
@@ -1110,10 +1113,10 @@ BOOL Config_ShowDialog(Config* C)
 				{
 					{ "Захоплювати зв&ук",           ID_AUDIO_CAPTURE,           ITEM_CHECKBOX     },
 					{ "Звук лише &застосунку", ID_AUDIO_APPLICATION_LOCAL, ITEM_CHECKBOX     },
-					{ "Кодек",                    ID_AUDIO_CODEC,             ITEM_COMBOBOX, 60 },
-					{ "Канали",                 ID_AUDIO_CHANNELS,          ITEM_COMBOBOX, 60 },
-					{ "Частота (Гц)",               ID_AUDIO_SAMPLERATE,        ITEM_COMBOBOX, 60 },
-					{ "Бітрейт (кбіт/с)",         ID_AUDIO_BITRATE,           ITEM_COMBOBOX, 60 },
+					{ "Кодек",                    ID_AUDIO_CODEC,             ITEM_COMBOBOX, 68 },
+					{ "Канали",                 ID_AUDIO_CHANNELS,          ITEM_COMBOBOX, 68 },
+					{ "Частота (Гц)",               ID_AUDIO_SAMPLERATE,        ITEM_COMBOBOX, 68 },
+					{ "Бітрейт (кбіт/с)",         ID_AUDIO_BITRATE,           ITEM_COMBOBOX, 68 },
 					{ NULL },
 				},
 			},
@@ -1122,9 +1125,9 @@ BOOL Config_ShowDialog(Config* C)
 				.Rect = { 0, ROW0H + ROW1H, COL00W + PADDING + COL01W, ROW2H },
 				.Items = (Config__DialogItem[])
 				{
-					{ "Захоплення монітора", ID_SHORTCUT_MONITOR, ITEM_HOTKEY, 64 },
-					{ "Захоплення вікна",  ID_SHORTCUT_WINDOW,  ITEM_HOTKEY, 64 },
-					{ "Захоплення області",  ID_SHORTCUT_REGION,  ITEM_HOTKEY, 64 },
+					{ "Захоплення монітора", ID_SHORTCUT_MONITOR, ITEM_HOTKEY, 72 },
+					{ "Захоплення вікна",  ID_SHORTCUT_WINDOW,  ITEM_HOTKEY, 72 },
+					{ "Захоплення області",  ID_SHORTCUT_REGION,  ITEM_HOTKEY, 72 },
 					{ NULL },
 				},
 			},
@@ -1137,3 +1140,8 @@ BOOL Config_ShowDialog(Config* C)
 
 	return (BOOL)DialogBoxIndirectParamW(GetModuleHandleW(NULL), (LPCDLGTEMPLATEW)Data, NULL, Config__DialogProc, (LPARAM)C);
 }
+```[cite: 6]
+
+Збережи цей код у `wcap_config.h` у форку — після збірки в **Actions** завантаж оновлений `wcap-ua` та перевір вікно налаштувань (перевірка: усі підписи та значення в полях відображаються повністю без обрізання)[cite: 6].
+
+```
