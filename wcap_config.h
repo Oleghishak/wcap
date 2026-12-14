@@ -137,13 +137,13 @@ static BOOL Config_ShowDialog(Config* C);
 #define CONTROL_COMBOBOX  0x0085
 
 // group box width/height
-#define COL00W 120
+#define COL00W 140
 #define COL01W 154
-#define COL10W 170
-#define COL11W 160
+#define COL10W 144
+#define COL11W 130
 #define ROW0H 98
-#define ROW1H 124
-#define ROW2H 56
+#define ROW1H 140
+#define ROW2H 62
 
 #define PADDING 4             // padding for dialog and group boxes
 #define BUTTON_WIDTH 50       // normal button width
