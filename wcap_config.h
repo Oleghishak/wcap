@@ -1083,7 +1083,7 @@ BOOL Config_ShowDialog(Config* C)
 					{ "Відкрити &після завершення",         ID_OPEN_FOLDER,    ITEM_CHECKBOX                   },
 					{ "Фрагментований MP&4 (лише H264)", ID_FRAGMENTED_MP4, ITEM_CHECKBOX                   },
 					{ "Обмежити &тривалість (секунди)",     ID_LIMIT_LENGTH,   ITEM_CHECKBOX | ITEM_NUMBER, 80 },
-					{ "Обмежити &розмір Мб",            ID_LIMIT_SIZE,     ITEM_CHECKBOX | ITEM_NUMBER, 80 },
+					{ "Обмежити &розмір Мб",            ID_LIMIT_SIZE,     ITEM_CHECKBOX | ITEM_NUMBER, 81 },
 					{ NULL },
 				},
 			},
