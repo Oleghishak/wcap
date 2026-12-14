@@ -137,10 +137,10 @@ static BOOL Config_ShowDialog(Config* C);
 #define CONTROL_COMBOBOX  0x0085
 
 // group box width/height
-#define COL00W 154
-#define COL01W 188
-#define COL10W 164
-#define COL11W 144
+#define COL00W 120
+#define COL01W 154
+#define COL10W 170
+#define COL11W 160
 #define ROW0H 98
 #define ROW1H 124
 #define ROW2H 56
@@ -252,6 +252,7 @@ static void Config__UpdateAudioBitrate(HWND Window, DWORD Codec, DWORD AudioBitr
 		WCHAR Text[64];
 		StrFormat(Text, L"%u", AudioBitrate);
 		ComboBox_SelectString(Control, -1, Text);
+
 	}
 	else if (Codec == CONFIG_AUDIO_FLAC)
 	{
@@ -921,7 +922,6 @@ static void Config__GetInt(LPCWSTR FileName, LPCWSTR Key, DWORD* Value, const DW
 		}
 	}
 }
-
 static void Config__GetStr(LPCWSTR FileName, LPCWSTR Key, DWORD* Value, const LPCWSTR* AllowedList)
 {
 	WCHAR Text[64];
@@ -993,4 +993,147 @@ void Config_Load(Config* C, LPCWSTR FileName)
 	// shortcuts
 	Config__GetInt(FileName, L"ShortcutMonitor", &C->ShortcutMonitor, NULL);
 	Config__GetInt(FileName, L"ShortcutWindow",  &C->ShortcutWindow,  NULL);
-	Config__GetInt(FileName, L"ShortcutRect",    &
+	Config__GetInt(FileName, L"ShortcutRect",    &C->ShortcutRegion,  NULL);
+
+	Config__ValidateVideoProfile(C);
+}
+
+static void Config__WriteInt(LPCWSTR FileName, LPCWSTR Key, DWORD Value)
+{
+	WCHAR Text[64];
+	StrFormat(Text, L"%u", Value);
+	WritePrivateProfileStringW(INI_SECTION, Key, Text, FileName);
+}
+
+void Config_Save(Config* C, LPCWSTR FileName)
+{
+	// capture
+	WritePrivateProfileStringW(INI_SECTION, L"MouseCursor",              C->MouseCursor              ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"OnlyClientArea",           C->OnlyClientArea           ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"ShowRecordingBorder",      C->ShowRecordingBorder      ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"KeepRoundedWindowCorners", C->KeepRoundedWindowCorners ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"IncludeSecondaryWindows",  C->IncludeSecondaryWindows  ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"HardwareEncoder",          C->HardwareEncoder          ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"HardwarePreferIntegrated", C->HardwarePreferIntegrated ? L"1" : L"0", FileName);
+	// output
+	WritePrivateProfileStringW(INI_SECTION, L"OutputFolder",      C->OutputFolder, FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"OpenFolder",        C->OpenFolder        ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"FragmentedOutput",  C->FragmentedOutput  ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"EnableLimitLength", C->EnableLimitLength ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"EnableLimitSize",   C->EnableLimitSize   ? L"1" : L"0", FileName);
+	Config__WriteInt(FileName, L"LimitLength", C->LimitLength);
+	Config__WriteInt(FileName, L"LimitSize", C->LimitSize);
+	// video
+	WritePrivateProfileStringW(INI_SECTION, L"GammaCorrectResize",      C->GammaCorrectResize      ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"ImprovedColorConversion", C->ImprovedColorConversion ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"VideoCodec",   gVideoCodecs[C->VideoCodec],     FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"VideoProfile", gVideoProfiles[C->VideoProfile], FileName);
+	Config__WriteInt(FileName, L"VideoMaxWidth",     C->VideoMaxWidth);
+	Config__WriteInt(FileName, L"VideoMaxHeight",    C->VideoMaxHeight);
+	Config__WriteInt(FileName, L"VideoMaxFramerate", C->VideoMaxFramerate);
+	Config__WriteInt(FileName, L"VideoBitrate",      C->VideoBitrate);
+	// audio
+	WritePrivateProfileStringW(INI_SECTION, L"CaptureAudio",          C->CaptureAudio          ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"ApplicationLocalAudio", C->ApplicationLocalAudio ? L"1" : L"0", FileName);
+	WritePrivateProfileStringW(INI_SECTION, L"AudioCodec", gAudioCodecs[C->AudioCodec], FileName);
+	Config__WriteInt(FileName, L"AudioChannels",   C->AudioChannels);
+	Config__WriteInt(FileName, L"AudioSamplerate", C->AudioSamplerate);
+	Config__WriteInt(FileName, L"AudioBitrate",    C->AudioBitrate);
+	// shortcuts
+	Config__WriteInt(FileName, L"ShortcutMonitor", C->ShortcutMonitor);
+	Config__WriteInt(FileName, L"ShortcutWindow",  C->ShortcutWindow);
+	Config__WriteInt(FileName, L"ShortcutRect",    C->ShortcutRegion);
+}
+
+BOOL Config_ShowDialog(Config* C)
+{
+	if (gDialogWindow)
+	{
+		SetForegroundWindow(gDialogWindow);
+		return FALSE;
+	}
+
+	Config__DialogLayout Dialog = (Config__DialogLayout)
+	{
+		.Title = WCAP_CONFIG_TITLE,
+		.Font = "Segoe UI",
+		.FontSize = 9,
+		.Groups = (Config__DialogGroup[])
+		{
+			{
+				.Caption = "Захоплення",
+				.Rect = { 0, 0, COL00W, ROW0H },
+				.Items = (Config__DialogItem[])
+				{
+					{ "&Курсор миші",                ID_MOUSE_CURSOR,              ITEM_CHECKBOX                     },
+					{ "Лише к&лієнтська область",            ID_ONLY_CLIENT_AREA,          ITEM_CHECKBOX                     },
+					{ "Показувати &рамку запису",       ID_SHOW_RECORDING_BORDER,     ITEM_CHECKBOX                     },
+					{ "Зберігати &округлені кути вікон", ID_ROUNDED_CORNERS,           ITEM_CHECKBOX                     },
+					{ "Включати &додаткові вікна",   ID_INCLUDE_SECONDARY_WINDOWS, ITEM_CHECKBOX                     },
+					{ "&GPU-кодувальник",                 ID_GPU_ENCODER,               ITEM_CHECKBOX | ITEM_COMBOBOX, 50 },
+					{ NULL },
+				},
+			},
+			{
+				.Caption = "&Збереження",
+				.Rect = { COL00W + PADDING, 0, COL01W, ROW0H },
+				.Items = (Config__DialogItem[])
+				{
+					{ "",                            ID_OUTPUT_FOLDER,  ITEM_FOLDER                     },
+					{ "Відкрити &після завершення",         ID_OPEN_FOLDER,    ITEM_CHECKBOX                   },
+					{ "Фрагментований MP&4 (лише H264)", ID_FRAGMENTED_MP4, ITEM_CHECKBOX                   },
+					{ "Обмежити &тривалість (секунди)",     ID_LIMIT_LENGTH,   ITEM_CHECKBOX | ITEM_NUMBER, 80 },
+					{ "Обмежити &розмір (МБ)",            ID_LIMIT_SIZE,     ITEM_CHECKBOX | ITEM_NUMBER, 80 },
+					{ NULL },
+				},
+			},
+			{
+				.Caption = "&Відео",
+				.Rect = { 0, ROW0H, COL10W, ROW1H },
+				.Items = (Config__DialogItem[])
+				{
+					{ "&Гамма-коректне масштабування",      ID_VIDEO_GAMMA_RESIZE ,    ITEM_CHECKBOX     },
+					{ "Покращене &перетворення кольору", ID_VIDEO_IMPROVED_CONVERT, ITEM_CHECKBOX     },
+					{ "Кодек",                      ID_VIDEO_CODEC,            ITEM_COMBOBOX, 64 },
+					{ "Профіль",                    ID_VIDEO_PROFILE,          ITEM_COMBOBOX, 64 },
+					{ "Макс. &ширина",                 ID_VIDEO_MAX_WIDTH,        ITEM_NUMBER,   64 },
+					{ "Макс. в&исота",                ID_VIDEO_MAX_HEIGHT,       ITEM_NUMBER,   64 },
+					{ "Макс. &частота кадрів",             ID_VIDEO_MAX_FRAMERATE,    ITEM_NUMBER,   64 },
+					{ "Бітрейт (кбіт/с)",           ID_VIDEO_BITRATE,          ITEM_NUMBER,   64 },
+					{ NULL },
+				},
+			},
+			{
+				.Caption = "&Аудіо",
+				.Rect = { COL10W + PADDING, ROW0H, COL11W, ROW1H },
+				.Items = (Config__DialogItem[])
+				{
+					{ "Захоплювати зв&ук",           ID_AUDIO_CAPTURE,           ITEM_CHECKBOX     },
+					{ "Звук лише &застосунку", ID_AUDIO_APPLICATION_LOCAL, ITEM_CHECKBOX     },
+					{ "Кодек",                    ID_AUDIO_CODEC,             ITEM_COMBOBOX, 60 },
+					{ "Канали",                 ID_AUDIO_CHANNELS,          ITEM_COMBOBOX, 60 },
+					{ "Частота (Гц)",               ID_AUDIO_SAMPLERATE,        ITEM_COMBOBOX, 60 },
+					{ "Бітрейт (кбіт/с)",         ID_AUDIO_BITRATE,           ITEM_COMBOBOX, 60 },
+					{ NULL },
+				},
+			},
+			{
+				.Caption = "Гарячі &клавіші",
+				.Rect = { 0, ROW0H + ROW1H, COL00W + PADDING + COL01W, ROW2H },
+				.Items = (Config__DialogItem[])
+				{
+					{ "Захоплення монітора", ID_SHORTCUT_MONITOR, ITEM_HOTKEY, 64 },
+					{ "Захоплення вікна",  ID_SHORTCUT_WINDOW,  ITEM_HOTKEY, 64 },
+					{ "Захоплення області",  ID_SHORTCUT_REGION,  ITEM_HOTKEY, 64 },
+					{ NULL },
+				},
+			},
+			{ NULL },
+		},
+	};
+
+	BYTE __declspec(align(4)) Data[4096];
+	Config__DoDialogLayout(&Dialog, Data, sizeof(Data));
+
+	return (BOOL)DialogBoxIndirectParamW(GetModuleHandleW(NULL), (LPCDLGTEMPLATEW)Data, NULL, Config__DialogProc, (LPARAM)C);
+}
