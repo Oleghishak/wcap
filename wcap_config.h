@@ -137,13 +137,13 @@ static BOOL Config_ShowDialog(Config* C);
 #define CONTROL_COMBOBOX  0x0085
 
 // group box width/height
-#define COL00W 140
+#define COL00W 120
 #define COL01W 154
 #define COL10W 144
 #define COL11W 130
 #define ROW0H 98
-#define ROW1H 140
-#define ROW2H 62
+#define ROW1H 124
+#define ROW2H 56
 
 #define PADDING 4             // padding for dialog and group boxes
 #define BUTTON_WIDTH 50       // normal button width
@@ -1070,7 +1070,7 @@ BOOL Config_ShowDialog(Config* C)
 					{ "Показувати &рамку запису",       ID_SHOW_RECORDING_BORDER,     ITEM_CHECKBOX                     },
 					{ "Зберігати &округлені кути вікон", ID_ROUNDED_CORNERS,           ITEM_CHECKBOX                     },
 					{ "Включати &додаткові вікна",   ID_INCLUDE_SECONDARY_WINDOWS, ITEM_CHECKBOX                     },
-					{ "&GPU-кодувальник",                 ID_GPU_ENCODER,               ITEM_CHECKBOX | ITEM_COMBOBOX, 50 },
+					{ "&GPU-кодер",                 ID_GPU_ENCODER,               ITEM_CHECKBOX | ITEM_COMBOBOX, 50 },
 					{ NULL },
 				},
 			},
@@ -1098,7 +1098,7 @@ BOOL Config_ShowDialog(Config* C)
 					{ "Профіль",                    ID_VIDEO_PROFILE,          ITEM_COMBOBOX, 64 },
 					{ "Макс. &ширина",                 ID_VIDEO_MAX_WIDTH,        ITEM_NUMBER,   64 },
 					{ "Макс. в&исота",                ID_VIDEO_MAX_HEIGHT,       ITEM_NUMBER,   64 },
-					{ "Макс. &частота кадрів",             ID_VIDEO_MAX_FRAMERATE,    ITEM_NUMBER,   64 },
+					{ "Ч&астота кадрів",             ID_VIDEO_MAX_FRAMERATE,    ITEM_NUMBER,   64 },
 					{ "Бітрейт (кбіт/с)",           ID_VIDEO_BITRATE,          ITEM_NUMBER,   64 },
 					{ NULL },
 				},
@@ -1122,7 +1122,7 @@ BOOL Config_ShowDialog(Config* C)
 				.Rect = { 0, ROW0H + ROW1H, COL00W + PADDING + COL01W, ROW2H },
 				.Items = (Config__DialogItem[])
 				{
-					{ "Захоплення монітора", ID_SHORTCUT_MONITOR, ITEM_HOTKEY, 64 },
+					{ "Захоплення екрану", ID_SHORTCUT_MONITOR, ITEM_HOTKEY, 64 },
 					{ "Захоплення вікна",  ID_SHORTCUT_WINDOW,  ITEM_HOTKEY, 64 },
 					{ "Захоплення області",  ID_SHORTCUT_REGION,  ITEM_HOTKEY, 64 },
 					{ NULL },
